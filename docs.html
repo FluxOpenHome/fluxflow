@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flux Flow — User Guide</title>
+<style>
+  :root { color-scheme: dark; }
+  * { margin: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         background: #0A1D40; color: #EAF2FF; line-height: 1.75; padding: 0 0 80px; }
+  header { background: linear-gradient(160deg, #071633, #0C2B66); padding: 40px 24px 32px; text-align: center; }
+  header img { width: 84px; height: 84px; border-radius: 20px; box-shadow: 0 8px 28px rgba(0,0,0,.45); }
+  header h1 { margin-top: 14px; font-size: 1.9rem; }
+  header p { color: #9FC3F5; margin-top: 6px; }
+  main { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+  nav.toc { background: #0D2450; border: 1px solid #1C3A72; border-radius: 14px; padding: 20px 24px; margin: 28px 0; }
+  nav.toc h2 { font-size: 1rem; color: #9FC3F5; margin-bottom: 10px; }
+  nav.toc a { display: inline-block; margin: 3px 14px 3px 0; color: #4FB6FF; text-decoration: none; font-size: .95rem; }
+  nav.toc a:hover { text-decoration: underline; }
+  h2 { font-size: 1.5rem; margin: 44px 0 10px; padding-top: 18px; border-top: 1px solid #1C3A72; color: #EAF2FF; }
+  h3 { font-size: 1.12rem; margin: 24px 0 6px; color: #9FC3F5; }
+  p, li { color: #C9DCFB; }
+  ul, ol { padding-left: 22px; margin: 8px 0; }
+  b, strong { color: #EAF2FF; }
+  .tip { background: #0D2E5B; border-left: 4px solid #19E3FF; border-radius: 8px; padding: 10px 14px; margin: 12px 0; font-size: .95rem; }
+  .warn { background: #3A2410; border-left: 4px solid #FFB020; border-radius: 8px; padding: 10px 14px; margin: 12px 0; font-size: .95rem; color: #F5DEB8; }
+  code { background: #12305F; border-radius: 5px; padding: 1px 6px; font-size: .92em; }
+  a { color: #4FB6FF; }
+  .top { display: block; margin-top: 10px; font-size: .85rem; }
+  dl dt { color: #EAF2FF; font-weight: 600; margin-top: 10px; }
+  dl dd { margin-left: 0; color: #C9DCFB; }
+</style>
+</head>
+<body>
+<header>
+  <img src="icon.png" alt="Flux Flow icon">
+  <h1>Flux Flow — User Guide</h1>
+  <p>Everything in the app, explained from zero. No prior experience needed.</p>
+</header>
+<main>
+
+<nav class="toc">
+  <h2>Contents</h2>
+  <a href="#getting-started">Getting started</a>
+  <a href="#canvas">The canvas</a>
+  <a href="#nodes">Nodes (endpoints)</a>
+  <a href="#pipes">Pipes</a>
+  <a href="#valves">Valves</a>
+  <a href="#machines">Pumps, compressors &amp; blowers</a>
+  <a href="#components">Other components</a>
+  <a href="#heat-exchangers">Heat exchangers</a>
+  <a href="#readouts">Readouts &amp; what the numbers mean</a>
+  <a href="#fluids">Fluids</a>
+  <a href="#zones">Ambient zones</a>
+  <a href="#sensors">Sensors &amp; alarms</a>
+  <a href="#automations">Automations</a>
+  <a href="#transient">Transient (water hammer)</a>
+  <a href="#tank-sims">Tanks, compressors &amp; scenarios</a>
+  <a href="#closed-loops">Closed loops</a>
+  <a href="#limits">Design limits &amp; warnings</a>
+  <a href="#reports">Reports</a>
+  <a href="#settings">Settings &amp; units</a>
+  <a href="#glossary">Glossary</a>
+  <a href="#faq">Troubleshooting / FAQ</a>
+</nav>
+
+<h2 id="getting-started">Getting started</h2>
+<p>Flux Flow lets you draw a piping system — the same way an engineer sketches one on a whiteboard — and
+   then it <b>solves the physics live</b>: how much flows where, what the pressure is at every point, how hot
+   everything gets, and what happens when a valve slams shut.</p>
+<h3>Your first minute</h3>
+<ol>
+  <li>Open the app. The <b>Home</b> screen shows <b>Your systems</b> (everything you've built) and a
+      <b>template gallery</b>.</li>
+  <li>Tap a template — they open <b>already solved</b>, so you immediately see live numbers. Good first picks:
+      <b>Pump loop</b> (the classic water circuit) or <b>CPU liquid cooling</b> (heat in, heat out).</li>
+  <li>Tap any icon on the canvas. An inspector opens on the right — every number you change re-solves the
+      whole system instantly.</li>
+</ol>
+<h3>The templates</h3>
+<ul>
+  <li><b>Pump loop</b> — reservoir → pump → control valve → outlet. Water moving because a pump pushes it.</li>
+  <li><b>Gravity drain</b> — an elevated tank draining with no pump: height alone drives the flow.</li>
+  <li><b>Chilled-water loop</b> — pumped cold water absorbing a building's heat through a heat exchanger.</li>
+  <li><b>CPU liquid cooling</b> — a 350&nbsp;W cold plate heating a small loop, rejected by a two-fan air cooler.</li>
+  <li><b>Compressed-air header</b> — a compressor filling a real receiver tank that feeds a throttled air line.</li>
+  <li><b>Steam line</b> — 100&nbsp;psig steam through a long insulated pipe.</li>
+  <li><b>Blank</b> — a minimal solved line to build on.</li>
+</ul>
+<p>Templates create <b>your own copy</b> — rename it on Home, edit it freely, and it autosaves continuously.</p>
+<a class="top" href="#top">↑ Contents</a>
+
+<h2 id="canvas">The canvas</h2>
+<p>The canvas is your drawing board. A system is made of two kinds of things:</p>
+<ul>
+  <li><b>Nodes</b> — the round/square icons. They are the <i>points</i> of the system: where fluid enters,
+      leaves, or where pipes meet.</li>
+  <li><b>Components</b> — everything <i>between</i> two nodes: pipes, valves, pumps, heat exchangers…</li>
+</ul>
+<h3>Working the canvas</h3>
+<ul>
+  <li><b>+ Add</b> — add new nodes and components. Components can also be <b>inserted into an existing pipe</b>:
+      select the component type, then tap the pipe you want it dropped into.</li>
+  <li><b>Connect</b> — wire things together: tap Connect, tap the first node, then tap the second.</li>
+  <li><b>Drag</b> any icon to move it. Drag a component and both of its connection points move with it.</li>
+  <li><b>Tap</b> anything to select it and open its inspector. Tap empty canvas to deselect.</li>
+  <li><b>Pinch</b> to zoom, <b>drag empty canvas</b> to pan. The zoom pill at bottom right resets.</li>
+  <li><b>Long-press</b> an element for quick actions like Delete.</li>
+</ul>
+<h3>Reading the status chrome</h3>
+<ul>
+  <li><b>"Solving live" pill</b> — the solver runs automatically after every edit. You never press "run" for
+      steady results.</li>
+  <li><b>Results bar</b> (bottom left) — the system headline: solved state, total delivered flow, overall ΔP,
+      and the fastest velocity anywhere.</li>
+  <li><b>Flow arrows</b> — animated arrows show flow direction and speed; their <b>color follows temperature</b>
+      (blue = cold, red = hot), so heat visibly moves through the system.</li>
+</ul>
+<a class="top" href="#top">↑ Contents</a>
+
+<h2 id="nodes">Nodes — the endpoints and junction points</h2>
+<p>Every system needs at least one <b>pressure reference</b> — a node that fixes pressure so the solver has an
+   anchor (a reservoir, tank, or outlet). Here is every node type and when to use it:</p>
+<dl>
+  <dt>Reservoir (atmospheric)</dt>
+  <dd>An open tank or basin. Its <b>Head</b> is the liquid level height — more head = more driving pressure.
+      Set its <b>supply temperature</b>; downstream temperatures follow from it.</dd>
+  <dt>Pressurized Tank</dt>
+  <dd>A closed vessel. Three modes: <b>fixed pressure</b> (holds the set pressure forever),
+      <b>floating</b> (takes whatever pressure the system imposes), or <b>finite air / finite liquid</b> —
+      a <i>real</i> tank that fills and drains over time on the canvas (see
+      <a href="#tank-sims">Tanks &amp; scenarios</a>).</dd>
+  <dt>Infinite Supply</dt>
+  <dd>A boundary that always delivers fluid at the set pressure — model a utility main or a huge upstream source.</dd>
+  <dt>Atmospheric Intake (air)</dt>
+  <dd>Where a compressor breathes from. It automatically uses the temperature and humidity of the
+      <a href="#zones">zone</a> it sits in — put it in a hot room and the compressor ingests hot air.</dd>
+  <dt>Assigned Flow (in / out)</dt>
+  <dd>Forces an exact flow in or out ("this process draws 40 gpm, period"). The solver finds whatever
+      pressure makes that happen. Pick any unit — volumetric or mass.</dd>
+  <dt>Junction</dt>
+  <dd>Where pipes meet. Optionally give it a <b>fitting</b> (elbow, tee, gradual reducer…) and the correct
+      industry K-factor loss is applied automatically — tees even detect which legs are the run and which is
+      the branch. A <b>gradual reducer</b> is a smooth cone joining two pipe sizes (small loss); for explicit
+      inlet/outlet bores with pressure recovery use the Reducer/Venturi component instead.</dd>
+  <dt>Accumulator / Surge Vessel</dt>
+  <dd>A gas-charged cushion teed off the line. Idle in steady flow; absorbs shock in
+      <a href="#transient">transient</a> runs. Set its pre-charge pressure and volume.</dd>
+  <dt>Cap (sealed end)</dt>
+  <dd>A dead end. No flow passes; it just reads the local pressure.</dd>
+  <dt>Outlet (atmospheric) &amp; Pressurized Discharge</dt>
+  <dd>Where fluid leaves. An atmospheric outlet discharges to open air (its Head can model a discharge
+      elevation); a pressurized discharge pushes into a back-pressure you set.
+      <b>Their temperature is a result of your design</b> — the stream arrives at whatever the system delivers.</dd>
+</dl>
+<div class="tip"><b>Tip:</b> "Feed this node" in a node's inspector instantly builds a source → pump (or
+compressor) → this node chain for you.</div>
+<a class="top" href="#top">↑ Contents</a>
+
+<h2 id="pipes">Pipes</h2>
+<p>Pipes are where friction lives. Their inspector:</p>
+<ul>
+  <li><b>Sizing</b> — pick a standard (ASME/DIN) size and schedule and the true internal bore and wall
+      thickness are filled from the catalog, or choose Custom and type a bore.</li>
+  <li><b>Length</b> — friction loss is proportional to it.</li>
+  <li><b>Roughness</b> — the wall texture (new steel ≈ 0.046&nbsp;mm). Feeds the friction calculation.</li>
+  <li><b>Material</b> — sets wall conductivity (for heat loss) and stiffness (for water-hammer wave speed).</li>
+  <li><b>Insulation</b> — pick a material and thickness; pipe heat loss to the surroundings drops accordingly.
+      The pipe exchanges heat with the <a href="#zones">zone</a> it passes through.</li>
+</ul>
+<div class="tip"><b>Rule of thumb baked into the physics:</b> velocity = flow ÷ area, and pressure drop rises
+steeply (≈ 1/D⁵) as the bore shrinks. If a line loses too much pressure, going one pipe size up is usually the fix.</div>
+<a class="top" href="#top">↑ Contents</a>
+
+<h2 id="valves">Valves</h2>
+<dl>
+  <dt>Valve (control / manual)</dt>
+  <dd>The workhorse. Set its <b>type</b> and <b>open&nbsp;%</b> with the slider — the flow updates live.
+      The <b>Curve</b> tab shows its Cv characteristic (how capacity grows with opening); drag points to
+      reshape it, use the Table for exact numbers, or pick a Preset. <b>Pneumatically actuated</b> valves can
+      also record air-per-stroke and strokes/minute, which adds to your compressed-air demand.</dd>
+  <dt>Check Valve</dt>
+  <dd>A one-way valve. Flow passes in the direction you drew it (the canvas arrow) and is blocked in
+      reverse — leak-tight to 0.1%. Essential after pumps: in a <a href="#transient">pump-trip transient</a>
+      it's what stops the column flowing backward.</dd>
+  <dt>Relief Valve</dt>
+  <dd>Stays shut until the line reaches its <b>set pressure</b>, then lifts and vents with the set Cv.
+      Protects equipment from overpressure — watch it crack during tank blowdowns.</dd>
+  <dt>Pressure Regulator</dt>
+  <dd>Automatically throttles itself to hold a <b>downstream setpoint</b> — model it where a real regulator
+      holds, say, 60&nbsp;psig on a header regardless of demand.</dd>
+</dl>
+<a class="top" href="#top">↑ Contents</a>
+
+<h2 id="machines">Pumps, compressors &amp; blowers</h2>
+<p>Machines <i>add</i> energy. All three share the pattern: a <b>Running</b> toggle, a performance <b>curve</b>,
+   and a <b>bore</b> (connection size — sets displayed velocity and the drag it adds when stopped).</p>
+<ul>
+  <li><b>Pump</b> — liquids. Its curve is head vs flow: drag points to reshape, set a duty point (flow → the
+      curve gives head, or vice versa), and read shutoff head, max flow and NPSHr. The system "rides the
+      curve": the operating point is where the pump curve meets the system's resistance.</li>
+  <li><b>Compressor</b> — gases to real pressure. Its "design flow" is <b>free-air delivery</b>; connected to a
+      finite-air tank it fills it live on the canvas, topping out at its discharge pressure. Pair with a
+      pressure sensor + <a href="#automations">automation</a> to make it cycle on/off like a real unit.</li>
+  <li><b>Blower</b> — low-pressure/high-volume air. Pick centrifugal, positive-displacement (Roots), or
+      regenerative; set pressure rise and design flow.</li>
+</ul>
+<a class="top" href="#top">↑ Contents</a>
+
+<h2 id="components">Other components</h2>
+<dl>
+  <dt>Reducer / Venturi</dt>
+  <dd>Explicit bore change: set inlet and outlet diameters and a loss K. Watch the
+      <a href="#readouts">energy budget</a> here — it shows exactly how much pressure converts to velocity.</dd>
+  <dt>Orifice Plate</dt>
+  <dd>A precision restriction: set pipe bore, β (hole-to-pipe ratio) and discharge coefficient.</dd>
+  <dt>Heater / Cooler</dt>
+  <dd>Adds or removes a fixed heat duty (kW or BTU/hr) to the stream — a cold plate, an electric heater,
+      a fixed process load.</dd>
+  <dt>Filter / Strainer, Static Mixer, Generic Fitting</dt>
+  <dd>Simple resistances: each applies its K-factor loss at its bore.</dd>
+</dl>
+<a class="top" href="#top">↑ Contents</a>
+
+<h2 id="heat-exchangers">Heat exchangers</h2>
+<p>A heat exchanger moves heat between <b>two streams without mixing them</b>. Flux Flow models three families:</p>
+<ul>
+  <li><b>Shell &amp; Tube</b> — the industrial classic: one stream inside a bundle of tubes, the other washing
+      over them inside a shell.</li>
+  <li><b>Plate &amp; Frame</b> — stacked plates, very effective, common in HVAC and refrigeration.</li>
+  <li><b>Air-to-Fins (fin-fan / dry cooler)</b> — fans blow air over finned tubes. It rejects heat to
+      <b>the air around it</b>: the <a href="#zones">zone</a> it sits in, or the global ambient.</li>
+</ul>
+<h3>The other side of the exchanger</h3>
+<p>Every exchanger has a second stream carrying the heat away (or bringing it in). Two ways to model it:</p>
+<ul>
+  <li><b>External stream</b> — pick the <b>fluid</b> (water, glycol, oil…), its <b>flow</b> and <b>inlet
+      temperature</b>. The inspector shows its capacity rate, its computed <b>outlet temperature</b>, and the
+      duty. Toggle <b>Isothermal</b> for condensing/evaporating utilities like steam.</li>
+  <li><b>Couple to another on-canvas stream</b> — choose "Couple to …" and pick another heat-exchanger element.
+      The two loops then share <b>one physical unit drawn as one graphic</b>: both lines connect into the same
+      symbol, and the heat that leaves one stream enters the other, exactly. This is how you build a visible
+      cooling loop.</li>
+</ul>
+<h3>Rate from hardware geometry</h3>
+<p>Instead of typing a UA (overall conductance), flip <b>"Rate from hardware geometry"</b> and describe the
+   actual hardware — the app computes performance with published engineering methods:</p>
+<ul>
+  <li><b>Fin-fan:</b> air flow (CFM), number of fans and how many are running, forced or induced draft, tube
+      rows/count/length, fin height, thickness and fins-per-inch. Readouts include face area and velocity,
+      air-side coefficient, fin efficiency, computed UA, air-side pressure drop and fan power. Fans-off falls
+      back to a natural-draft credit, and the app warns if an "air cooler" would actually heat your stream.</li>
+  <li><b>Shell &amp; tube:</b> shell diameter, tube count/passes/length, pitch and layout, baffle cut and
+      spacing. Readouts show both film coefficients, UA and both-side pressure drops.</li>
+</ul>
+<a class="top" href="#top">↑ Contents</a>
+
+<h2 id="readouts">Readouts — and what the numbers mean</h2>
+<h3>Put any value on any node</h3>
+<p>Select a node → <b>Show on canvas</b> → toggle any combination of <b>Pressure, Stagnation, Temperature,
+   Velocity, Flow</b>. They stack in a card under the icon. Components show their own readout too
+   (flow · velocity by default; heat rate for thermal elements) — changeable per element.</p>
+<h3>Static vs velocity head vs stagnation</h3>
+<p>Tap any node and read the three-row breakdown:</p>
+<ul>
+  <li><b>Static pressure (Pₛ)</b> — what a gauge mounted on the wall reads. The "actual" pressure.</li>
+  <li><b>Velocity head (½ρV²)</b> — the part of the energy carried as <i>motion</i>, shown with the velocity
+      that produces it.</li>
+  <li><b>Stagnation (P₀)</b> — their total: what a probe facing the flow would read. Marked with the little
+      <code>₀</code> on canvas readouts.</li>
+</ul>
+<h3>Where the pressure goes</h3>
+<p>Select any component: its <b>energy budget</b> splits the pressure change across it into
+   <b>converted to velocity</b> (with V before → after), <b>spent climbing / gained descending</b> (elevation),
+   and <b>friction/device loss</b> — or "added by pump." The rows visibly sum to the ΔP. This answers
+   "how much of my pressure became speed?" at a glance.</p>
+<a class="top" href="#top">↑ Contents</a>
+
+<h2 id="fluids">Fluids</h2>
+<p>Pick the working fluid in System Settings: water, seawater, glycol mixes, oils, fuels, acids, cryogens,
+   and common gases (air, N₂, O₂, CO₂, H₂, He, Ar, methane…). Gas systems automatically switch to the
+   compressible solver — including <b>sonic choking</b> (flow that caps at the speed of sound) and real-gas
+   <b>Joule–Thomson cooling</b> when high-pressure gas is throttled down.</p>
+<a class="top" href="#top">↑ Contents</a>
+
+<h2 id="zones">Ambient zones</h2>
+<p>A zone is a rectangle you draw on the canvas with its own <b>temperature and humidity</b> — a boiler room,
+   the outdoors, a server closet. Anything placed inside uses that local environment:</p>
+<ul>
+  <li>Pipes lose (or gain) heat to their zone.</li>
+  <li>Air coolers breathe their zone's air — a fin-fan in a hot room rejects far less heat.</li>
+  <li>Air intakes and compressors ingest at the zone's conditions.</li>
+  <li>Real tanks cool toward their zone's temperature.</li>
+</ul>
+<p>Drag an element across a zone boundary and the solution updates instantly.</p>
+<a class="top" href="#top">↑ Contents</a>
+
+<h2 id="sensors">Sensors &amp; alarms</h2>
+<p>Sensors are instruments you pin to the system; they show live values on the schematic. Kinds:
+   <b>pressure, temperature, level</b> (on nodes) and <b>flow, velocity, turbulence</b> (on components).
+   Each sensor can carry <b>alarm thresholds</b> — its badge turns red outside the band. Sensors are also the
+   triggers for <a href="#automations">automations</a>.</p>
+<a class="top" href="#top">↑ Contents</a>
+
+<h2 id="automations">Automations — "when this, do that"</h2>
+<p>Two flavors:</p>
+<ul>
+  <li><b>Canvas automations</b> — rules like "when tank pressure rises above 120&nbsp;psig, stop the
+      compressor" or "when it falls below 90, start it." Trigger on any measurable quantity at any node or
+      component (or at a time), and drive any controllable element: valve position, machine on/off.</li>
+  <li><b>Sensor rules in the transient runner</b> — the same idea evaluated inside a
+      <a href="#transient">surge simulation</a>, e.g. "if pressure spikes above X, open the relief."</li>
+</ul>
+<p>This is how receiver tanks cycle realistically and how level switches fill and drain liquid tanks.</p>
+<a class="top" href="#top">↑ Contents</a>
+
+<h2 id="transient">Transient — water hammer, in plain words</h2>
+<p>When flowing liquid is stopped suddenly — a valve slams, a pump trips — the moving column can't stop
+   instantly. The energy becomes a <b>pressure wave</b> that slams back and forth through the pipes at roughly
+   the speed of sound. That's <b>water hammer</b>, and it bursts real pipes.</p>
+<p>Tap <b>Transient…</b> to open the runner:</p>
+<ul>
+  <li><b>Duration</b> — how many seconds to simulate.</li>
+  <li><b>Timed events</b> — the classic surge initiators, scheduled to the second: <b>valve strokes</b>
+      (close/open over a ramp), <b>machine stop/start</b> (pump trips and restarts), <b>boundary-pressure
+      steps</b> (a supply header collapsing), and <b>demand changes</b> (a hydrant opening).</li>
+  <li><b>Sensors &amp; rules</b> — instruments recorded during the run, plus protective automations that fire
+      mid-surge.</li>
+  <li>Press <b>Run</b>. Charts show pressure at every node and flow in every pipe over time — filter series by
+      tapping them. Export the whole thing as a <a href="#reports">report</a>.</li>
+</ul>
+<div class="warn"><b>Reading results:</b> the spike right after a fast valve closure is the Joukowsky surge —
+its size scales with how fast the fluid was moving and how quickly you stopped it. Slower closure = gentler
+surge; accumulators absorb it; check valves stop reverse slam after pump trips.</div>
+<a class="top" href="#top">↑ Contents</a>
+
+<h2 id="tank-sims">Tanks, compressors &amp; operational scenarios</h2>
+<p>Make a pressurized tank <b>finite</b> and it becomes a real vessel:</p>
+<ul>
+  <li><b>Finite air</b> — a receiver: a compressor fills it (watch pressure and gas temperature rise — real
+      compression heat), draws deplete it, and its shell sheds heat to the room over time.</li>
+  <li><b>Finite liquid</b> — a level that rises as pumps fill and falls as draws empty, with the level's head
+      feeding back into the hydraulics. Level sensors + automations make float switches.</li>
+</ul>
+<p>The transient runner also includes longer, minutes-scale runs: <b>tank fill</b> (compressor cycling on your
+   automations), <b>blowdown</b> (tank venting through the system), and the <b>scenario</b> march (compressor +
+   consumers together over time).</p>
+<a class="top" href="#top">↑ Contents</a>
+
+<h2 id="closed-loops">Closed loops</h2>
+<p>Real cooling loops recirculate: the return feeds the supply. On any supplying node, flip
+   <b>"Closed loop (return feeds this supply)"</b> and the supply temperature stops being an input — the app
+   iterates until supply equals the mixed return, i.e. until <b>heat in = heat rejected</b>. The inspector then
+   shows the solved <b>equilibrium supply temperature</b>. Undersized cooler? The equilibrium runs hot and
+   tells you so honestly.</p>
+<a class="top" href="#top">↑ Contents</a>
+
+<h2 id="limits">Design limits &amp; warnings</h2>
+<ul>
+  <li><b>Design limits</b> — set max ΔP / velocity / flow / temperature / pressure per element or node.
+      Violations turn elements <b>red</b> and are collected in the limits summary.</li>
+  <li><b>Erosion advisory</b> — liquid lines running faster than the configurable erosional-velocity limit get
+      an <b>amber</b> advisory (protective guidance, not a failure).</li>
+  <li><b>Engineering advisories</b> — e.g. an air cooler whose process enters colder than the surrounding air
+      ("this will HEAT the stream"), or induced-draft fans behind a too-hot process.</li>
+</ul>
+<a class="top" href="#top">↑ Contents</a>
+
+<h2 id="reports">Reports</h2>
+<p>Export a <b>PDF report</b> of the system and its results — from the transient runner after a run, ready to
+   share or file. It uses your display units.</p>
+<a class="top" href="#top">↑ Contents</a>
+
+<h2 id="settings">Settings &amp; units</h2>
+<ul>
+  <li><b>Units</b> — Imperial (psig, °F, gpm, ft/s, BTU/hr…) or SI (kPa, °C, m³/h, m/s, kW…). Every readout,
+      field, chart and report follows.</li>
+  <li><b>Pressure unit</b> — gauge or absolute reference (psig/psia, barg/bara…), re-based to your site
+      elevation's atmosphere.</li>
+  <li><b>Ambient conditions</b> — global temperature, humidity, pressure/elevation and wind (wind speeds up
+      tank and pipe heat loss outdoors). <a href="#zones">Zones</a> override these locally.</li>
+  <li><b>Erosional velocity limit</b> — the amber advisory threshold.</li>
+</ul>
+<a class="top" href="#top">↑ Contents</a>
+
+<h2 id="glossary">Glossary — plain-English</h2>
+<dl>
+  <dt>Head</dt><dd>Pressure expressed as a height of fluid. A 10&nbsp;ft column of water pushes with ~4.3&nbsp;psi.</dd>
+  <dt>ΔP (delta-P)</dt><dd>Pressure difference across something — the "cost" of pushing flow through it.</dd>
+  <dt>K-factor</dt><dd>A fitting's resistance, counted in velocity heads. Industry tables (Crane) give each fitting its K.</dd>
+  <dt>Cv</dt><dd>A valve's capacity: the gpm of water it passes at 1&nbsp;psi drop when fully open.</dd>
+  <dt>Static / stagnation pressure</dt><dd>Wall-gauge reading vs total including the flow's motion. See <a href="#readouts">Readouts</a>.</dd>
+  <dt>NPSH</dt><dd>Net Positive Suction Head — the margin keeping a pump's inlet from boiling the liquid (cavitation).</dd>
+  <dt>Water hammer / surge</dt><dd>The pressure wave when moving liquid is stopped quickly. See <a href="#transient">Transient</a>.</dd>
+  <dt>UA</dt><dd>A heat exchanger's overall conductance — how many watts it moves per degree of temperature difference.</dd>
+  <dt>Choked flow</dt><dd>Gas flow capped at the speed of sound — lowering downstream pressure further adds no flow.</dd>
+  <dt>Joule–Thomson cooling</dt><dd>Real gases cool when throttled from high pressure — why letdown valves frost up.</dd>
+</dl>
+<a class="top" href="#top">↑ Contents</a>
+
+<h2 id="faq">Troubleshooting / FAQ</h2>
+<dl>
+  <dt>Nothing flows.</dt>
+  <dd>Check: (1) there's a pressure source (reservoir/tank/supply) <i>and</i> somewhere for flow to go
+      (outlet/discharge/draw); (2) everything is actually connected (use Connect); (3) no valve is at 0% open;
+      (4) machines are Running.</dd>
+  <dt>The system won't solve / numbers look wrong.</dt>
+  <dd>Make sure at least one boundary node fixes a pressure. Two fixed-flow nodes with no pressure reference
+      can't be solved — physics needs an anchor.</dd>
+  <dt>Why does my outlet show a temperature I can't edit?</dt>
+  <dd>Outlets receive the stream — their temperature is a <i>result</i>. Set temperatures at supplying nodes.</dd>
+  <dt>My air cooler is heating the fluid!</dt>
+  <dd>Its surrounding air is hotter than your process. An air cooler can only reject heat when the process is
+      hotter than the air — check the zone it sits in. The inspector warns about exactly this.</dd>
+  <dt>What does the little ₀ after psig mean?</dt>
+  <dd>Stagnation (total) pressure — static plus the velocity head. Tap the node for the breakdown.</dd>
+  <dt>A component is red.</dt>
+  <dd>It's violating a design limit you set — check its Limits section, or the limits summary.</dd>
+  <dt>Something else?</dt>
+  <dd>Email <a href="mailto:brandonhalterman@gmail.com">brandonhalterman@gmail.com</a> — include a screenshot
+      if you can.</dd>
+</dl>
+<a class="top" href="#top">↑ Contents</a>
+
+</main>
+</body>
+</html>
