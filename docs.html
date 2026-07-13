@@ -349,11 +349,22 @@ surge; accumulators absorb it; check valves stop reverse slam after pump trips.<
 <a class="top" href="#top">↑ Contents</a>
 
 <h2 id="closed-loops">Closed loops</h2>
-<p>Real cooling loops recirculate: the return feeds the supply. On any supplying node, flip
+<p>Real loops recirculate: the return feeds the supply. On any supplying node, flip
    <b>"Closed loop (return feeds this supply)"</b> and the supply temperature stops being an input — the app
-   iterates until supply equals the mixed return, i.e. until <b>heat in = heat rejected</b>. The inspector then
-   shows the solved <b>equilibrium supply temperature</b>. Undersized cooler? The equilibrium runs hot and
-   tells you so honestly.</p>
+   iterates until supply equals the mixed return, i.e. until the loop's <b>net heat in equals net heat out</b>.</p>
+<p>Both sides of that balance count <b>every</b> thermal path, re-evaluated at each iteration:</p>
+<ul>
+  <li><b>Heat in</b> — heaters and cold plates, heat received through a heat exchanger from a hotter stream,
+      and pipe pickup from warmer surroundings.</li>
+  <li><b>Heat out</b> — coolers and air coolers, pipe losses to the surroundings, and — critically —
+      <b>heat carried away into another fluid through a heat exchanger</b>: an external utility stream
+      (its ṁ·cp absorbs the duty and its outlet temperature rises), or a <a href="#heat-exchangers">coupled
+      on-canvas loop</a>, where the second fluid's heat capacity soaks up exactly what this loop gives up.</li>
+</ul>
+<p>Because exchanger duty depends on both streams' temperatures, the equilibrium and the exchangers are solved
+   <i>together</i>: as the loop warms, its exchangers transfer more, until everything balances. The inspector
+   then shows the solved <b>equilibrium supply temperature</b>. Undersized heat removal — cooler, exchanger or
+   receiving stream? The equilibrium runs hot and tells you so honestly.</p>
 <a class="top" href="#top">↑ Contents</a>
 
 <h2 id="limits">Design limits &amp; warnings</h2>
